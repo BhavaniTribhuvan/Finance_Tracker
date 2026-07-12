@@ -1,0 +1,30 @@
+# ==========================================
+# requirements.txt — Python Dependencies
+# ==========================================
+# Install all dependencies with:
+#   pip install -r requirements.txt
+
+# ---- Django Core ----
+# Django: The main web framework (batteries included)
+# Provides ORM, admin panel, URL routing, templates
+Django==4.2.7
+
+# ---- Django REST Framework ----
+# Turns Django into a powerful REST API backend
+# Provides serializers, viewsets, authentication classes
+djangorestframework==3.14.0
+
+# ---- JWT Authentication ----
+# SimpleJWT: JSON Web Token authentication for DRF
+# Provides /token/, /token/refresh/ endpoints
+djangorestframework-simplejwt==5.3.0
+
+# ---- CORS Headers ----
+# django-cors-headers: Allows React (running on port 3000)
+# to make API requests to Django (running on port 8000)
+# Without this, the browser blocks cross-origin requests
+django-cors-headers==4.3.0
+
+# ---- Python Packages ----
+# PyJWT: JWT encoding/decoding (used internally by SimpleJWT)
+PyJWT==2.8.0

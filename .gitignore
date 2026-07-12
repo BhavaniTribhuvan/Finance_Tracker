@@ -1,0 +1,65 @@
+# ==========================================
+# .gitignore for Personal Finance Tracker
+# ==========================================
+
+# ---- Python / Django ----
+# Virtual environment folder - contains all installed packages
+# Never commit this! It's huge and machine-specific
+venv/
+env/
+.venv/
+
+# Python bytecode - compiled files Django creates automatically
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite database - contains real data, never commit to public repos
+*.sqlite3
+*.db
+
+# Django secret key and environment variables
+.env
+*.env
+local_settings.py
+
+# Django static files collected for production
+staticfiles/
+static/
+
+# Django migration files (optional - some teams commit these)
+# We'll commit them so others can recreate the database
+# *.migrations (commented out intentionally)
+
+# ---- Node.js / React ----
+# node_modules contains thousands of files - never commit!
+node_modules/
+
+# React production build output
+build/
+dist/
+
+# npm/yarn logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---- VS Code ----
+# Editor settings - personal preference, not project-specific
+.vscode/settings.json
+.vscode/launch.json
+
+# ---- OS Files ----
+# macOS desktop services store
+.DS_Store
+
+# Windows thumbnail cache
+Thumbs.db
+
+# ---- Misc ----
+# Coverage reports from testing
+htmlcov/
+.coverage
+
+# Pytest cache
+.pytest_cache/
