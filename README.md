@@ -1,254 +1,102 @@
-# 💰 Personal Finance Tracker
+# Personal Finance Tracker
 
-> A full-stack web application for tracking personal income, expenses, and budgets — built with Django REST Framework + React.
+This is a full-stack personal finance application built using Django REST Framework (DRF) on the backend and React on the frontend. The project is designed to demonstrate clean RESTful API design, database relationship design, stateless JWT authentication, and seamless React-to-API communication.
 
-![Project Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![Django](https://img.shields.io/badge/Django-4.2-green)
-![React](https://img.shields.io/badge/React-18-61DAFB)
+## Core Features
 
----
+* **JWT Authentication:** Secure token-based registration and login flows using SimpleJWT. Access tokens and refresh tokens are handled automatically via frontend interceptors.
+* **Transaction Management:** Full CRUD capabilities for tracking income and expenses under custom categories.
+* **Budget Tracking:** Set monthly limits on specific spending categories. The application automatically calculates progress and alerts you if a category exceeds its monthly limit.
+* **Summary Dashboard:** Provides dynamic aggregations for total income, total expenses, current balance, and real-time budget usage tracking.
 
-## 📋 Project Overview
+## Backend Architecture
 
-The **Personal Finance Tracker** is a learning-focused full-stack project that demonstrates:
+The backend is built with Django 4.2 and DRF, backed by SQLite. It is structured into three clean apps:
+* **accounts:** Handles user registration and interfaces with Django's built-in authentication system.
+* **transactions:** Manages the Transaction schema, views, and permission scopes.
+* **budgets:** Manages category spending limits and contains the dashboard aggregation logic.
 
-- **RESTful API design** with Django REST Framework
-- **JWT-based authentication** (login, register, token refresh)
-- **CRUD operations** for Transactions and Budgets
-- **React frontend** communicating with a Django backend via Axios
-- **SQLite database** with proper relational design
+Authentication is configured stateless, meaning Django does not maintain database session records. Instead, it decodes and validates incoming JSON Web Tokens (JWT) on each request.
 
-This project is ideal for interview preparation and understanding how modern web applications are structured.
+## Frontend Architecture
 
----
-
-## 🛠️ Tech Stack
-
-| Layer       | Technology              | Purpose                          |
-|-------------|-------------------------|----------------------------------|
-| Frontend    | React 18                | User interface                   |
-| HTTP Client | Axios                   | API requests from React          |
-| Routing     | React Router v6         | Page navigation                  |
-| Backend     | Django 4.2              | Web framework                    |
-| REST API    | Django REST Framework   | API endpoints & serializers      |
-| Auth        | SimpleJWT               | JSON Web Token authentication    |
-| Database    | SQLite                  | Data storage (file-based)        |
-| Dev Tools   | VS Code, Postman, Git   | Development & testing            |
+The frontend is a React single-page application (SPA). Key implementation details:
+* **Routing:** Handled via React Router, configured with protected routes to guard pages from unauthenticated users.
+* **API Client:** Pre-configured Axios instance. It features a request interceptor to auto-inject the active Bearer token, and a response interceptor that catches 401 errors, requests a fresh access token using the refresh token, and retries the original request.
+* **Styling:** Custom CSS built with CSS custom properties (variables) for consistent colors, layout variables, and typography. No heavy external visual frameworks (like Tailwind or Bootstrap) were used.
 
 ---
 
-## 🏗️ Architecture
-
-```
-Browser (React)
-     │
-     │ HTTP Requests (Axios)
-     ▼
-Django REST Framework
-     │
-     ├── /accounts/    → Register, Login, JWT
-     ├── /transactions/ → CRUD for transactions
-     ├── /budgets/     → CRUD for budgets
-     └── /dashboard/   → Aggregated stats
-     │
-     ▼
-SQLite Database
-```
-
----
-
-## 📁 Folder Structure
-
-```
-finance-tracker/
-│
-├── backend/                    # Django backend
-│   ├── core/                   # Main Django project settings
-│   │   ├── settings.py         # Configuration
-│   │   ├── urls.py             # Root URL routing
-│   │   └── wsgi.py             # WSGI server entry point
-│   │
-│   ├── accounts/               # User auth app
-│   │   ├── models.py           # User model (uses Django's built-in)
-│   │   ├── serializers.py      # Register/Login serializers
-│   │   ├── views.py            # Register view
-│   │   └── urls.py             # /register endpoint
-│   │
-│   ├── transactions/           # Transaction CRUD app
-│   │   ├── models.py           # Transaction model
-│   │   ├── serializers.py      # Transaction serializer
-│   │   ├── views.py            # CRUD viewset
-│   │   └── urls.py             # /transactions endpoints
-│   │
-│   ├── budgets/                # Budget CRUD app
-│   │   ├── models.py           # Budget model
-│   │   ├── serializers.py      # Budget serializer
-│   │   ├── views.py            # CRUD viewset + dashboard
-│   │   └── urls.py             # /budgets + /dashboard endpoints
-│   │
-│   ├── manage.py               # Django management CLI
-│   └── requirements.txt        # Python dependencies
-│
-├── frontend/                   # React frontend
-│   ├── public/
-│   │   └── index.html
-│   ├── src/
-│   │   ├── components/
-│   │   │   └── Navbar.jsx      # Navigation bar
-│   │   ├── pages/
-│   │   │   ├── Login.jsx       # Login page
-│   │   │   ├── Register.jsx    # Register page
-│   │   │   ├── Dashboard.jsx   # Stats overview
-│   │   │   ├── Transactions.jsx# Transaction list + form
-│   │   │   └── Budget.jsx      # Budget list + form
-│   │   ├── api/
-│   │   │   └── axios.js        # Axios instance with JWT headers
-│   │   ├── App.jsx             # Router + route definitions
-│   │   └── index.js            # React entry point
-│   └── package.json            # Node dependencies
-│
-├── .gitignore
-└── README.md
-```
-
----
-
-## 🌐 API Reference
-
-### Authentication
-| Method | Endpoint              | Description              | Auth Required |
-|--------|-----------------------|--------------------------|---------------|
-| POST   | `/api/register/`      | Create new user account  | ❌            |
-| POST   | `/api/token/`         | Login (get JWT tokens)   | ❌            |
-| POST   | `/api/token/refresh/` | Refresh access token     | ❌            |
-
-### Transactions
-| Method | Endpoint                    | Description           | Auth Required |
-|--------|-----------------------------|-----------------------|---------------|
-| GET    | `/api/transactions/`        | List all transactions | ✅            |
-| POST   | `/api/transactions/`        | Create transaction    | ✅            |
-| PUT    | `/api/transactions/{id}/`   | Update transaction    | ✅            |
-| DELETE | `/api/transactions/{id}/`   | Delete transaction    | ✅            |
-
-### Budgets
-| Method | Endpoint              | Description       | Auth Required |
-|--------|-----------------------|-------------------|---------------|
-| GET    | `/api/budgets/`       | List all budgets  | ✅            |
-| POST   | `/api/budgets/`       | Create budget     | ✅            |
-| PUT    | `/api/budgets/{id}/`  | Update budget     | ✅            |
-| DELETE | `/api/budgets/{id}/`  | Delete budget     | ✅            |
-
-### Dashboard
-| Method | Endpoint          | Description                    | Auth Required |
-|--------|-------------------|--------------------------------|---------------|
-| GET    | `/api/dashboard/` | Total income, expense, balance | ✅            |
-
----
-
-## ⚙️ Installation & Setup
+## Getting Started
 
 ### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- Git
+* Python 3.10+
+* Node.js 18+
+* Git
 
-### Backend Setup
+### Installation
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/yourusername/finance-tracker.git
-cd finance-tracker
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/yourusername/personal-finance-tracker.git
+   cd personal-finance-tracker
+   ```
 
-# 2. Create and activate virtual environment
-cd backend
-python -m venv venv
+2. **Backend Setup:**
+   ```bash
+   cd backend
+   python -m venv venv
 
-# Windows
-venv\Scripts\activate
+   # Activate virtual environment
+   # On Windows:
+   .\venv\Scripts\activate
+   # On Mac/Linux:
+   source venv/bin/activate
 
-# Mac/Linux
-source venv/bin/activate
+   # Install dependencies
+   pip install -r requirements.txt
 
-# 3. Install Python dependencies
-pip install -r requirements.txt
+   # Prepare and run database migrations
+   python manage.py makemigrations
+   python manage.py migrate
 
-# 4. Run database migrations
-python manage.py makemigrations
-python manage.py migrate
+   # Create an administrative user (optional)
+   python manage.py createsuperuser
 
-# 5. Create a superuser (optional, for Django admin)
-python manage.py createsuperuser
+   # Run the server
+   python manage.py runserver
+   ```
+   The backend API will run on `http://localhost:8000/`.
 
-# 6. Start the Django server
-python manage.py runserver
-```
-
-### Frontend Setup
-
-```bash
-# 1. Navigate to frontend folder
-cd ../frontend
-
-# 2. Install Node dependencies
-npm install
-
-# 3. Start React development server
-npm start
-```
-
-### Access the App
-| Service         | URL                          |
-|-----------------|------------------------------|
-| React Frontend  | http://localhost:3000        |
-| Django API      | http://localhost:8000/api/   |
-| Django Admin    | http://localhost:8000/admin/ |
+3. **Frontend Setup:**
+   ```bash
+   # In a new terminal window
+   cd frontend
+   npm install
+   npm start
+   ```
+   The application UI will run on `http://localhost:3000/`.
 
 ---
 
-## 📸 Screenshots
+## API Endpoints
 
-> *(Screenshots will be added after frontend is complete)*
+### Authentication
+* `POST /api/register/` - Create a new user account.
+* `POST /api/token/` - Login and obtain a JWT access/refresh token pair.
+* `POST /api/token/refresh/` - Exchange a refresh token for a new access token.
 
-| Page         | Screenshot |
-|--------------|------------|
-| Login        | Coming soon |
-| Dashboard    | Coming soon |
-| Transactions | Coming soon |
-| Budgets      | Coming soon |
+### Transactions
+* `GET /api/transactions/` - Retrieve all transactions for the authenticated user.
+* `POST /api/transactions/` - Create a new transaction.
+* `PUT /api/transactions/<id>/` - Update an existing transaction.
+* `DELETE /api/transactions/<id>/` - Delete a transaction.
 
----
+### Budgets
+* `GET /api/budgets/` - List all category budget limits.
+* `POST /api/budgets/` - Set a new budget limit.
+* `PUT /api/budgets/<id>/` - Modify a budget limit.
+* `DELETE /api/budgets/<id>/` - Remove a budget limit.
 
-## 🚀 Future Enhancements
-
-- [ ] Charts and data visualization (Chart.js)
-- [ ] Export transactions to CSV/PDF
-- [ ] Email notifications for budget alerts
-- [ ] Recurring transactions
-- [ ] Multi-currency support
-- [ ] Mobile-responsive design improvements
-- [ ] Deployment to Heroku / Railway
-- [ ] Docker containerization
-- [ ] Unit tests with pytest
-
----
-
-## 🎯 Interview Topics Covered
-
-- Django ORM and model relationships
-- RESTful API design principles
-- JWT authentication flow
-- React functional components and hooks
-- Axios interceptors for token management
-- CORS and cross-origin security
-- SQLite database design
-
----
-
-## 📝 License
-
-This project is built for educational purposes.
-
----
-
-*Built with ❤️ as a learning project for Django REST Framework & React*
+### Summary
+* `GET /api/dashboard/` - Fetch total income, total expense, balance, and progress on defined category budgets.
